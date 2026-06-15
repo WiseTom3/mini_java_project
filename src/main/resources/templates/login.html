@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<!--
+    Vue (V dans MVC) : Page de connexion
+    Thème rose foncé avec animations spectaculaires, particules et glassmorphisme
+-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - Gestion des Utilisateurs</title>
+
+    <!-- Police moderne depuis Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===================================================
+           Variables CSS - Thème Rose Foncé
+           =================================================== */
+        :root {
+            --rose-profond:    #7d0038;
+            --rose-fonce:      #9b0045;
+            --rose-vif:        #c2185b;
+            --rose-clair:      #e91e8c;
+            --rose-lueur:      #ff4da6;
+            --rose-pale:       #ff80c0;
+            --fond-sombre:     #0d0008;
+            --fond-milieu:     #1a000d;
+            --fond-carte:      rgba(30, 0, 15, 0.75);
+            --texte-blanc:     #ffffff;
+            --texte-pale:      rgba(255, 255, 255, 0.7);
+            --texte-tres-pale: rgba(255, 255, 255, 0.4);
+            --bord-rose:       rgba(194, 24, 91, 0.4);
+            --lueur-forte:     rgba(194, 24, 91, 0.8);
+        }
+
+        /* ===================================================
+           Styles de base
+           =================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--fond-sombre);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ===================================================
+           Fond animé avec dégradés rotatifs
+           =================================================== */
+        .fond-anime {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: radial-gradient(ellipse at 20% 50%, rgba(125, 0, 56, 0.4) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 20%, rgba(155, 0, 69, 0.3) 0%, transparent 40%),
+                        radial-gradient(ellipse at 60% 80%, rgba(194, 24, 91, 0.25) 0%, transparent 50%),
+                        var(--fond-sombre);
+            animation: fondsOndulants 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes fondsOndulants {
+            0%   { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        /* ===================================================
+           Anneau lumineux rotatif derrière la carte
+           =================================================== */
+        .anneau-lueur {
+            position: fixed;
+            width: 700px;
+            height: 700px;
+            border-radius: 50%;
+            border: 1px solid rgba(194, 24, 91, 0.15);
+            box-shadow: 0 0 80px rgba(194, 24, 91, 0.1),
+                        inset 0 0 80px rgba(194, 24, 91, 0.05);
+            animation: rotationAnneau 20s linear infinite;
+            z-index: 0;
+        }
+
+        .anneau-lueur::before {
+            content: '';
+            position: absolute;
+            top: -3px; left: 30%;
+            width: 6px; height: 6px;
+            background: var(--rose-lueur);
+            border-radius: 50%;
+            box-shadow: 0 0 20px 8px var(--rose-lueur);
+        }
+
+        @keyframes rotationAnneau {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+
+        /* ===================================================
+           Conteneur canvas pour les particules
+           =================================================== */
+        #canvas-particules {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* ===================================================
+           Carte de connexion - Glassmorphisme
+           =================================================== */
+        .carte-connexion {
+            position: relative;
+            z-index: 10;
+            background: var(--fond-carte);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--bord-rose);
+            border-radius: 24px;
+            padding: 48px 44px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 0 60px rgba(194, 24, 91, 0.2),
+                        0 40px 80px rgba(0, 0, 0, 0.6),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: entreeCarteLogin 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            opacity: 0;
+        }
+
+        @keyframes entreeCarteLogin {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Ligne lumineuse en haut de la carte */
+        .carte-connexion::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 20%; right: 20%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--rose-vif), var(--rose-lueur), var(--rose-vif), transparent);
+            border-radius: 2px;
+            animation: pulseLigne 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseLigne {
+            0%, 100% { opacity: 0.6; }
+            50%       { opacity: 1; box-shadow: 0 0 15px var(--rose-lueur); }
+        }
+
+        /* ===================================================
+           En-tête (logo + titre)
+           =================================================== */
+        .entete {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        /* Icône principale animée */
+        .icone-app {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--rose-profond), var(--rose-vif));
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 36px;
+            box-shadow: 0 0 30px rgba(194, 24, 91, 0.5),
+                        0 0 60px rgba(194, 24, 91, 0.2);
+            animation: flotterIcone 3s ease-in-out infinite;
+            position: relative;
+        }
+
+        .icone-app::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 24px;
+            border: 2px solid transparent;
+            background: linear-gradient(135deg, var(--rose-lueur), transparent, var(--rose-pale)) border-box;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: destination-out;
+            mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            animation: rotationBordure 4s linear infinite;
+        }
+
+        @keyframes flotterIcone {
+            0%, 100% { transform: translateY(0px); }
+            50%       { transform: translateY(-8px); }
+        }
+
+        @keyframes rotationBordure {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+
+        .entete h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--texte-blanc);
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+            text-shadow: 0 0 20px rgba(255, 77, 166, 0.5);
+        }
+
+        .entete p {
+            color: var(--texte-pale);
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        /* ===================================================
+           Message d'erreur animé
+           =================================================== */
+        .message-erreur {
+            background: rgba(194, 24, 91, 0.15);
+            border: 1px solid rgba(194, 24, 91, 0.5);
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 24px;
+            color: var(--rose-pale);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: secousse 0.5s ease-out;
+        }
+
+        @keyframes secousse {
+            0%, 100% { transform: translateX(0); }
+            20%       { transform: translateX(-8px); }
+            40%       { transform: translateX(8px); }
+            60%       { transform: translateX(-5px); }
+            80%       { transform: translateX(5px); }
+        }
+
+        /* ===================================================
+           Champs du formulaire de connexion
+           =================================================== */
+        .groupe-champ {
+            margin-bottom: 20px;
+        }
+
+        .groupe-champ label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--texte-pale);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        /* Conteneur du champ avec icône */
+        .champ-conteneur {
+            position: relative;
+        }
+
+        .champ-icone {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            pointer-events: none;
+            transition: transform 0.3s ease;
+        }
+
+        .groupe-champ input {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(194, 24, 91, 0.3);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            color: var(--texte-blanc);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .groupe-champ input::placeholder {
+            color: var(--texte-tres-pale);
+        }
+
+        /* Effet de focus rose sur les champs */
+        .groupe-champ input:focus {
+            border-color: var(--rose-vif);
+            background: rgba(194, 24, 91, 0.1);
+            box-shadow: 0 0 0 4px rgba(194, 24, 91, 0.15),
+                        0 0 20px rgba(194, 24, 91, 0.1);
+        }
+
+        .groupe-champ input:focus ~ .champ-icone,
+        .champ-conteneur:has(input:focus) .champ-icone {
+            transform: translateY(-50%) scale(1.2);
+        }
+
+        /* ===================================================
+           Bouton Valider avec effet de flamme
+           =================================================== */
+        .bouton-valider {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--rose-profond) 0%, var(--rose-vif) 50%, var(--rose-clair) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 12px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        /* Reflet brillant qui passe sur le bouton */
+        .bouton-valider::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.5s ease;
+        }
+
+        .bouton-valider:hover::before {
+            left: 150%;
+        }
+
+        .bouton-valider:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(194, 24, 91, 0.6),
+                        0 0 60px rgba(194, 24, 91, 0.3);
+        }
+
+        .bouton-valider:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* Animation de chargement sur le bouton après clic */
+        .bouton-valider.en-chargement {
+            pointer-events: none;
+            background: linear-gradient(135deg, var(--rose-profond), var(--rose-fonce));
+        }
+
+        /* ===================================================
+           Pied de la carte (infos de test)
+           =================================================== */
+        .pied-carte {
+            text-align: center;
+            margin-top: 28px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(194, 24, 91, 0.2);
+            color: var(--texte-tres-pale);
+            font-size: 13px;
+        }
+
+        .pied-carte .badge-test {
+            display: inline-flex;
+            gap: 4px;
+            align-items: center;
+            background: rgba(194, 24, 91, 0.1);
+            border: 1px solid rgba(194, 24, 91, 0.2);
+            border-radius: 6px;
+            padding: 4px 10px;
+            color: var(--rose-pale);
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        /* ===================================================
+           Écran de chargement (splash screen)
+           =================================================== */
+        .ecran-chargement {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: var(--fond-sombre);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 32px;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        .ecran-chargement.masque {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* Logo du splash screen */
+        .splash-logo {
+            font-size: 64px;
+            animation: pulseSplash 1s ease-in-out infinite;
+        }
+
+        @keyframes pulseSplash {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px var(--rose-vif)); }
+            50%       { transform: scale(1.15); filter: drop-shadow(0 0 30px var(--rose-lueur)); }
+        }
+
+        .splash-titre {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--texte-blanc);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        /* Barre de progression rose */
+        .barre-chargement {
+            width: 240px;
+            height: 4px;
+            background: rgba(194, 24, 91, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .barre-chargement-progres {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--rose-profond), var(--rose-lueur), var(--rose-pale));
+            border-radius: 2px;
+            animation: remplirBarre 1.5s ease-out forwards;
+            box-shadow: 0 0 10px var(--rose-lueur);
+        }
+
+        @keyframes remplirBarre {
+            to { width: 100%; }
+        }
+
+        /* Petits points de chargement */
+        .points-chargement {
+            display: flex;
+            gap: 8px;
+        }
+
+        .point {
+            width: 8px;
+            height: 8px;
+            background: var(--rose-vif);
+            border-radius: 50%;
+            animation: bondrePt 0.8s ease-in-out infinite;
+        }
+
+        .point:nth-child(1) { animation-delay: 0s; }
+        .point:nth-child(2) { animation-delay: 0.15s; }
+        .point:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes bondrePt {
+            0%, 80%, 100% { transform: scale(1); opacity: 0.5; }
+            40%            { transform: scale(1.5); opacity: 1; box-shadow: 0 0 10px var(--rose-lueur); }
+        }
+
+        /* ===================================================
+           Notification de succès flottante
+           =================================================== */
+        .notif-succes {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9000;
+            background: linear-gradient(135deg, var(--rose-profond), var(--rose-vif));
+            color: white;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 8px 30px rgba(194, 24, 91, 0.5);
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .notif-succes.visible {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =====================================================
+         Écran de chargement (splash screen animé)
+         ===================================================== -->
+    <div class="ecran-chargement" id="ecranChargement">
+        <div class="splash-logo">🌸</div>
+        <div class="splash-titre">Gestion Utilisateurs</div>
+        <div class="barre-chargement">
+            <div class="barre-chargement-progres"></div>
+        </div>
+        <div class="points-chargement">
+            <div class="point"></div>
+            <div class="point"></div>
+            <div class="point"></div>
+        </div>
+    </div>
+
+    <!-- Fond animé avec dégradés -->
+    <div class="fond-anime"></div>
+
+    <!-- Anneau lumineux rotatif -->
+    <div class="anneau-lueur"></div>
+
+    <!-- Canvas pour les particules flottantes -->
+    <canvas id="canvas-particules"></canvas>
+
+    <!-- =====================================================
+         Carte de connexion principale
+         ===================================================== -->
+    <div class="carte-connexion">
+
+        <!-- En-tête avec logo et titre -->
+        <div class="entete">
+            <div class="icone-app">🌸</div>
+            <h1>Connexion</h1>
+            <p>Entrez vos identifiants pour accéder à l'application</p>
+        </div>
+
+        <!--
+            Message d'erreur Thymeleaf :
+            th:if="${erreur}" : affiche uniquement si le contrôleur renvoie une erreur
+        -->
+        <div class="message-erreur" th:if="${erreur}">
+            <span>⚠️</span>
+            <span th:text="${erreur}">Message d'erreur</span>
+        </div>
+
+        <!--
+            Formulaire de connexion :
+            th:action="@{/login}" → route POST /login du LoginController
+            method="post" → envoi sécurisé des données
+        -->
+        <form th:action="@{/login}" method="post" id="formulaireLogin">
+
+            <!-- Champ Login -->
+            <div class="groupe-champ">
+                <label for="login">🔐 Login</label>
+                <div class="champ-conteneur">
+                    <input
+                        type="text"
+                        id="login"
+                        name="login"
+                        placeholder="Entrez votre login"
+                        required
+                        autocomplete="username">
+                </div>
+            </div>
+
+            <!-- Champ Mot de passe -->
+            <div class="groupe-champ">
+                <label for="password">🔑 Mot de passe</label>
+                <div class="champ-conteneur">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Entrez votre mot de passe"
+                        required
+                        autocomplete="current-password">
+                </div>
+            </div>
+
+            <!-- Bouton Valider -->
+            <button type="submit" class="bouton-valider" id="boutonValider">
+                ✨ Valider
+            </button>
+
+        </form>
+
+        <!-- Informations sur le compte de test -->
+        <div class="pied-carte">
+            <div>Compte de démonstration :</div>
+            <div class="badge-test">👤 <strong>admin</strong> &nbsp;/&nbsp; <strong>admin123</strong></div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================
+        // Masquage du splash screen après le chargement
+        // =====================================================
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                const ecran = document.getElementById('ecranChargement');
+                ecran.classList.add('masque');
+                // Supprime le DOM après la transition
+                setTimeout(() => ecran.remove(), 700);
+            }, 1800);
+        });
+
+        // =====================================================
+        // Animation de particules roses flottantes
+        // =====================================================
+        const canvas = document.getElementById('canvas-particules');
+        const ctx    = canvas.getContext('2d');
+
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', function() {
+            canvas.width  = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Création des particules
+        const particules = [];
+        const NB_PARTICULES = 60;
+
+        for (let i = 0; i < NB_PARTICULES; i++) {
+            particules.push({
+                x:        Math.random() * canvas.width,
+                y:        Math.random() * canvas.height,
+                rayon:    Math.random() * 2.5 + 0.5,
+                vitesseX: (Math.random() - 0.5) * 0.4,
+                vitesseY: (Math.random() - 0.5) * 0.4 - 0.2,
+                alpha:    Math.random() * 0.6 + 0.1,
+                teinte:   Math.floor(Math.random() * 40) + 310  // nuances de rose
+            });
+        }
+
+        // Boucle d'animation des particules
+        function animerParticules() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particules.forEach(p => {
+                p.x += p.vitesseX;
+                p.y += p.vitesseY;
+
+                // Rebond sur les bords
+                if (p.x < 0 || p.x > canvas.width)  p.vitesseX *= -1;
+                if (p.y < 0 || p.y > canvas.height)  p.vitesseY *= -1;
+
+                // Dessin de la particule avec lueur
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.rayon, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${p.teinte}, 100%, 65%, ${p.alpha})`;
+                ctx.shadowBlur = p.rayon * 8;
+                ctx.shadowColor = `hsla(${p.teinte}, 100%, 65%, 0.5)`;
+                ctx.fill();
+            });
+
+            requestAnimationFrame(animerParticules);
+        }
+
+        animerParticules();
+
+        // =====================================================
+        // Animation du bouton valider au clic (soumission)
+        // =====================================================
+        document.getElementById('formulaireLogin').addEventListener('submit', function() {
+            const bouton = document.getElementById('boutonValider');
+            bouton.textContent = '⏳ Connexion en cours...';
+            bouton.classList.add('en-chargement');
+        });
+
+        // =====================================================
+        // Effet de particules d'explosion au clic sur le bouton
+        // =====================================================
+        document.getElementById('boutonValider').addEventListener('click', function(e) {
+            const rect = this.getBoundingClientRect();
+            creerExplosionParticules(e.clientX, e.clientY);
+        });
+
+        function creerExplosionParticules(x, y) {
+            for (let i = 0; i < 12; i++) {
+                const particule = document.createElement('div');
+                const angle   = (i / 12) * Math.PI * 2;
+                const dist    = Math.random() * 80 + 40;
+                particule.style.cssText = `
+                    position: fixed;
+                    left: ${x}px;
+                    top:  ${y}px;
+                    width: 6px;
+                    height: 6px;
+                    background: hsl(${320 + Math.random() * 40}, 100%, 70%);
+                    border-radius: 50%;
+                    pointer-events: none;
+                    z-index: 9999;
+                    transform: translate(-50%, -50%);
+                    box-shadow: 0 0 6px 3px hsl(${320 + Math.random() * 40}, 100%, 70%);
+                    transition: all 0.7s ease-out;
+                `;
+                document.body.appendChild(particule);
+
+                setTimeout(() => {
+                    particule.style.left      = (x + Math.cos(angle) * dist) + 'px';
+                    particule.style.top       = (y + Math.sin(angle) * dist) + 'px';
+                    particule.style.opacity   = '0';
+                    particule.style.transform = 'translate(-50%, -50%) scale(0)';
+                }, 10);
+
+                setTimeout(() => particule.remove(), 720);
+            }
+        }
+    </script>
+
+</body>
+</html>

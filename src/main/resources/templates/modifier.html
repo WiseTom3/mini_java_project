@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<!--
+    Vue (V dans MVC) : Formulaire d'ajout / de modification d'un utilisateur
+    Thème rose foncé avec animations avancées et glassmorphisme
+    Ce template est réutilisé pour les deux opérations (ajout et modification)
+    selon la valeur de la variable "modeAjout" passée par le contrôleur
+-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!--
+        th:text : affiche dynamiquement le titre selon le mode (Ajouter ou Modifier)
+    -->
+    <title th:text="${titre} + ' - Gestion des Utilisateurs'">Formulaire - Gestion des Utilisateurs</title>
+
+    <!-- Police moderne depuis Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===================================================
+           Variables CSS - Thème Rose Foncé
+           =================================================== */
+        :root {
+            --rose-profond:    #7d0038;
+            --rose-fonce:      #9b0045;
+            --rose-vif:        #c2185b;
+            --rose-clair:      #e91e8c;
+            --rose-lueur:      #ff4da6;
+            --rose-pale:       #ff80c0;
+            --fond-sombre:     #0d0008;
+            --fond-milieu:     #150010;
+            --fond-carte:      rgba(25, 0, 12, 0.85);
+            --texte-blanc:     #ffffff;
+            --texte-pale:      rgba(255, 255, 255, 0.75);
+            --texte-tres-pale: rgba(255, 255, 255, 0.4);
+            --bord-rose:       rgba(194, 24, 91, 0.35);
+            --succes:          #10b981;
+        }
+
+        /* ===================================================
+           Styles de base
+           =================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--fond-sombre);
+            color: var(--texte-blanc);
+            min-height: 100vh;
+        }
+
+        /* ===================================================
+           Fond animé
+           =================================================== */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(ellipse at 30% 30%, rgba(125, 0, 56, 0.4) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 70%, rgba(194, 24, 91, 0.2) 0%, transparent 50%),
+                        var(--fond-sombre);
+        }
+
+        /* ===================================================
+           Barre de navigation
+           =================================================== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(13, 0, 8, 0.9);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--bord-rose);
+            padding: 0 36px;
+            display: flex;
+            align-items: center;
+            height: 70px;
+            box-shadow: 0 4px 30px rgba(194, 24, 91, 0.15);
+        }
+
+        .navbar::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 10%; right: 10%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--rose-vif), transparent);
+        }
+
+        .navbar-marque {
+            color: var(--texte-blanc);
+            font-size: 20px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .navbar-marque .logo-emoji {
+            font-size: 24px;
+            animation: flotterLogo 3s ease-in-out infinite;
+        }
+
+        @keyframes flotterLogo {
+            0%, 100% { transform: rotate(-5deg) scale(1); }
+            50%       { transform: rotate(5deg) scale(1.1); }
+        }
+
+        .marque-gradient {
+            background: linear-gradient(90deg, var(--texte-blanc), var(--rose-lueur), var(--texte-blanc));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: brillanceTexte 4s linear infinite;
+        }
+
+        @keyframes brillanceTexte {
+            to { background-position: 200% center; }
+        }
+
+        /* ===================================================
+           Contenu principal
+           =================================================== */
+        .contenu-principal {
+            max-width: 580px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* ===================================================
+           Lien de retour
+           =================================================== */
+        .lien-retour {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--texte-pale);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 28px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .lien-retour:hover {
+            background: rgba(194, 24, 91, 0.15);
+            border-color: rgba(194, 24, 91, 0.35);
+            color: var(--rose-pale);
+            transform: translateX(-4px);
+        }
+
+        /* ===================================================
+           Carte du formulaire
+           =================================================== */
+        .carte-formulaire {
+            background: var(--fond-carte);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--bord-rose);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6),
+                        0 0 40px rgba(194, 24, 91, 0.1);
+            animation: entreeFormulaire 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        @keyframes entreeFormulaire {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* ===================================================
+           En-tête de la carte (couleur selon le mode)
+           =================================================== */
+        .carte-entete {
+            padding: 32px 36px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Mode ajout : dégradé vert rosé */
+        .carte-entete.mode-ajout {
+            background: linear-gradient(135deg, #064e3b, #065f46, #047857);
+        }
+
+        /* Mode modification : dégradé rose foncé */
+        .carte-entete.mode-modification {
+            background: linear-gradient(135deg, var(--rose-profond), var(--rose-fonce), var(--rose-vif));
+        }
+
+        /* Motif de fond décoratif dans l'en-tête */
+        .carte-entete::before {
+            content: '';
+            position: absolute;
+            top: -30px; right: -30px;
+            width: 150px; height: 150px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .carte-entete::after {
+            content: '';
+            position: absolute;
+            bottom: -20px; left: -20px;
+            width: 100px; height: 100px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .entete-contenu {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .entete-icone {
+            width: 56px;
+            height: 56px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+            animation: flotterIconeForm 3s ease-in-out infinite;
+        }
+
+        @keyframes flotterIconeForm {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            50%       { transform: translateY(-4px) rotate(5deg); }
+        }
+
+        .carte-entete h1 {
+            color: white;
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 4px;
+            letter-spacing: -0.3px;
+        }
+
+        .carte-entete p {
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 13px;
+        }
+
+        /* ===================================================
+           Corps de la carte (formulaire)
+           =================================================== */
+        .carte-corps {
+            padding: 36px;
+        }
+
+        /* ===================================================
+           Groupes de champs
+           =================================================== */
+        .groupe-champ {
+            margin-bottom: 24px;
+            animation: entrerChamp 0.5s ease-out both;
+        }
+
+        .groupe-champ:nth-child(1) { animation-delay: 0.1s; }
+        .groupe-champ:nth-child(2) { animation-delay: 0.2s; }
+        .groupe-champ:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes entrerChamp {
+            from { opacity: 0; transform: translateX(-10px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        .groupe-champ label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--texte-pale);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        /* Astérisque rouge pour les champs obligatoires */
+        .obligatoire {
+            color: var(--rose-lueur);
+            font-size: 16px;
+        }
+
+        /* Conteneur du champ de saisie */
+        .champ-conteneur {
+            position: relative;
+        }
+
+        .groupe-champ input {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1.5px solid rgba(194, 24, 91, 0.25);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            color: var(--texte-blanc);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .groupe-champ input::placeholder {
+            color: var(--texte-tres-pale);
+        }
+
+        /* Icône à gauche du champ */
+        .icone-champ {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            pointer-events: none;
+            transition: transform 0.3s ease;
+        }
+
+        /* Effet de focus rose */
+        .groupe-champ input:focus {
+            border-color: var(--rose-vif);
+            background: rgba(194, 24, 91, 0.08);
+            box-shadow: 0 0 0 4px rgba(194, 24, 91, 0.12),
+                        0 0 20px rgba(194, 24, 91, 0.08);
+        }
+
+        .groupe-champ input:focus + .icone-champ,
+        .champ-conteneur:has(input:focus) .icone-champ {
+            transform: translateY(-50%) scale(1.2) rotate(10deg);
+        }
+
+        /* Texte d'indication sous le champ */
+        .indice {
+            font-size: 12px;
+            color: var(--texte-tres-pale);
+            margin-top: 8px;
+            padding-left: 4px;
+        }
+
+        /* ===================================================
+           Séparateur
+           =================================================== */
+        .separateur {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(194, 24, 91, 0.3), transparent);
+            margin: 28px 0;
+        }
+
+        /* ===================================================
+           Groupe de boutons
+           =================================================== */
+        .groupe-boutons {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+            animation: entrerChamp 0.5s ease-out 0.4s both;
+        }
+
+        /* Bouton de soumission principal */
+        .bouton-soumettre {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            letter-spacing: 0.03em;
+        }
+
+        /* Reflet brillant qui traverse le bouton au survol */
+        .bouton-soumettre::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.5s ease;
+        }
+
+        .bouton-soumettre:hover::before { left: 150%; }
+
+        /* Mode ajout : bouton vert */
+        .bouton-soumettre.mode-ajout {
+            background: linear-gradient(135deg, #065f46, #10b981);
+            color: white;
+        }
+
+        .bouton-soumettre.mode-ajout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(16, 185, 129, 0.5),
+                        0 0 40px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Mode modification : bouton rose foncé */
+        .bouton-soumettre.mode-modification {
+            background: linear-gradient(135deg, var(--rose-profond), var(--rose-vif), var(--rose-clair));
+            color: white;
+        }
+
+        .bouton-soumettre.mode-modification:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(194, 24, 91, 0.6),
+                        0 0 40px rgba(194, 24, 91, 0.25);
+        }
+
+        .bouton-soumettre:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* Bouton Annuler */
+        .bouton-annuler {
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--texte-pale);
+            text-decoration: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bouton-annuler:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transform: translateX(-2px);
+        }
+
+        /* ===================================================
+           Overlay de chargement lors de la soumission
+           =================================================== */
+        .overlay-chargement {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(13, 0, 8, 0.85);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .overlay-chargement.actif {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 3px solid rgba(194, 24, 91, 0.2);
+            border-top-color: var(--rose-vif);
+            border-radius: 50%;
+            animation: tourner 0.8s linear infinite;
+        }
+
+        @keyframes tourner {
+            to { transform: rotate(360deg); }
+        }
+
+        .texte-chargement {
+            color: var(--rose-pale);
+            font-size: 16px;
+            font-weight: 600;
+            animation: pulseTxt 1s ease-in-out infinite;
+        }
+
+        @keyframes pulseTxt {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =====================================================
+         Barre de navigation
+         ===================================================== -->
+    <nav class="navbar">
+        <a th:href="@{/utilisateurs}" class="navbar-marque">
+            <span class="logo-emoji">🌸</span>
+            <span class="marque-gradient">Gestion des Utilisateurs</span>
+        </a>
+    </nav>
+
+    <!-- =====================================================
+         Contenu principal
+         ===================================================== -->
+    <main class="contenu-principal">
+
+        <!-- Lien de retour vers la liste -->
+        <a th:href="@{/utilisateurs}" class="lien-retour">
+            ← Retour à la liste
+        </a>
+
+        <!-- ===== Carte du formulaire ===== -->
+        <div class="carte-formulaire">
+
+            <!--
+                En-tête de la carte :
+                th:class adapte dynamiquement la couleur selon le mode (ajout ou modification)
+            -->
+            <div th:class="${modeAjout} ? 'carte-entete mode-ajout' : 'carte-entete mode-modification'">
+                <div class="entete-contenu">
+                    <div class="entete-icone"
+                         th:text="${modeAjout} ? '✨' : '✏️'">✨</div>
+                    <div>
+                        <h1 th:text="${titre}">Titre du formulaire</h1>
+                        <p th:text="${modeAjout} ? 'Remplissez les informations du nouvel utilisateur' : 'Modifiez les informations de l\'utilisateur'">
+                            Description
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Corps du formulaire -->
+            <div class="carte-corps">
+
+                <!--
+                    Formulaire principal :
+                    th:action : détermine dynamiquement l'URL cible selon le mode
+                    th:object="${utilisateur}" : lie ce formulaire à l'objet Utilisateur du modèle
+                -->
+                <form th:action="${modeAjout} ? @{/utilisateurs/ajouter} : @{/utilisateurs/modifier/{id}(id=${utilisateur.id})}"
+                      method="post"
+                      th:object="${utilisateur}"
+                      id="formulairePrincipal">
+
+                    <!-- Champ : Login -->
+                    <div class="groupe-champ">
+                        <label for="login">
+                            Login <span class="obligatoire">*</span>
+                        </label>
+                        <div class="champ-conteneur">
+                            <!--
+                                th:field="*{login}" : lie ce champ à la propriété "login" de l'objet Utilisateur
+                                Remplit automatiquement la valeur lors d'une modification
+                            -->
+                            <input type="text"
+                                   id="login"
+                                   th:field="*{login}"
+                                   placeholder="Ex : jean.dupont"
+                                   required>
+                            <span class="icone-champ">🔐</span>
+                        </div>
+                        <p class="indice">Le login doit être unique dans le système</p>
+                    </div>
+
+                    <!-- Champ : Mot de passe -->
+                    <div class="groupe-champ">
+                        <label for="password">
+                            Mot de passe <span class="obligatoire">*</span>
+                        </label>
+                        <div class="champ-conteneur">
+                            <input type="password"
+                                   id="password"
+                                   th:field="*{password}"
+                                   placeholder="Entrez un mot de passe sécurisé"
+                                   required>
+                            <span class="icone-champ">🔑</span>
+                        </div>
+                    </div>
+
+                    <!-- Champ : Nom complet -->
+                    <div class="groupe-champ">
+                        <label for="nomComplet">Nom complet</label>
+                        <div class="champ-conteneur">
+                            <input type="text"
+                                   id="nomComplet"
+                                   th:field="*{nomComplet}"
+                                   placeholder="Ex : Jean Dupont">
+                            <span class="icone-champ">👤</span>
+                        </div>
+                    </div>
+
+                    <div class="separateur"></div>
+
+                    <!-- Groupe de boutons : Annuler + Soumettre -->
+                    <div class="groupe-boutons">
+
+                        <!-- Bouton Annuler : retour à la liste sans sauvegarder -->
+                        <a th:href="@{/utilisateurs}" class="bouton-annuler">
+                            ✕ Annuler
+                        </a>
+
+                        <!--
+                            Bouton de soumission :
+                            La classe CSS et le texte changent dynamiquement selon le mode
+                        -->
+                        <button type="submit"
+                                th:class="${modeAjout} ? 'bouton-soumettre mode-ajout' : 'bouton-soumettre mode-modification'"
+                                th:text="${modeAjout} ? '✨ Ajouter l\'utilisateur' : '✓ Enregistrer les modifications'"
+                                id="boutonSoumettre">
+                            Valider
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Overlay de chargement lors de la soumission -->
+    <div class="overlay-chargement" id="overlayChargement">
+        <div class="spinner"></div>
+        <div class="texte-chargement" id="texteChargementMsg">Enregistrement en cours...</div>
+    </div>
+
+    <script>
+        // =====================================================
+        // Animation de soumission du formulaire
+        // =====================================================
+        document.getElementById('formulairePrincipal').addEventListener('submit', function() {
+            const overlay  = document.getElementById('overlayChargement');
+            const texte    = document.getElementById('texteChargementMsg');
+            const bouton   = document.getElementById('boutonSoumettre');
+
+            // Détermine le message selon l'action
+            texte.textContent = bouton.textContent.includes('Ajouter')
+                ? '✨ Ajout en cours...'
+                : '💾 Enregistrement en cours...';
+
+            overlay.classList.add('actif');
+        });
+
+        // =====================================================
+        // Animation de particules d'explosion sur le bouton
+        // =====================================================
+        document.getElementById('boutonSoumettre').addEventListener('click', function(e) {
+            const rect = this.getBoundingClientRect();
+            creerEclatParticules(e.clientX || rect.left + rect.width / 2,
+                                 e.clientY || rect.top  + rect.height / 2);
+        });
+
+        function creerEclatParticules(x, y) {
+            for (let i = 0; i < 14; i++) {
+                const p     = document.createElement('div');
+                const angle = (i / 14) * Math.PI * 2;
+                const dist  = Math.random() * 70 + 30;
+                const hue   = 310 + Math.random() * 50;
+                p.style.cssText = `
+                    position: fixed;
+                    left: ${x}px; top: ${y}px;
+                    width: 7px; height: 7px;
+                    background: hsl(${hue}, 100%, 70%);
+                    border-radius: 50%;
+                    pointer-events: none;
+                    z-index: 99999;
+                    transform: translate(-50%, -50%);
+                    box-shadow: 0 0 8px 4px hsl(${hue}, 100%, 70%);
+                    transition: all 0.7s ease-out;
+                `;
+                document.body.appendChild(p);
+                setTimeout(() => {
+                    p.style.left      = (x + Math.cos(angle) * dist) + 'px';
+                    p.style.top       = (y + Math.sin(angle) * dist) + 'px';
+                    p.style.opacity   = '0';
+                    p.style.transform = 'translate(-50%, -50%) scale(0)';
+                }, 10);
+                setTimeout(() => p.remove(), 720);
+            }
+        }
+
+        // =====================================================
+        // Effet de focus : animation de l'étiquette du champ
+        // =====================================================
+        document.querySelectorAll('.groupe-champ input').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.parentElement.querySelector('label').style.color = '#ff80c0';
+            });
+            input.addEventListener('blur', function() {
+                this.parentElement.parentElement.querySelector('label').style.color = '';
+            });
+        });
+    </script>
+
+</body>
+</html>
